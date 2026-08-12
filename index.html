@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lyric Library</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body {
+  background: #050a14;
+  color: #e2e8f0;
+  font-family: system-ui, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 40px 20px;
+  position: relative;
+}
+
+/* Background Grid Effect */
+body::before{
+  content:''; position:absolute; inset:0;
+  background: linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px; pointer-events:none;
+}
+
+.wm{
+  font-size:.75rem; font-weight:800; letter-spacing:3px; text-transform:uppercase;
+  color:#00e5ff; border:1px solid rgba(0, 229, 255, 0.3); padding:6px 20px;
+  border-radius:6px; background:rgba(5, 15, 30, 0.7); backdrop-filter:blur(10px);
+  margin-bottom: 30px; box-shadow: 0 0 15px rgba(0, 229, 255, 0.15);
+}
+
+h1 {
+  font-size: 2.2rem; font-weight: 900; margin-bottom: 30px;
+  background: linear-gradient(135deg, #ffffff, #38bdf8, #00e5ff);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  text-align: center;
+}
+
+.song-list {
+  display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 500px; z-index: 10;
+}
+
+.song-card {
+  display: flex; justify-content: space-between; align-items: center;
+  background: rgba(8, 18, 33, 0.7); padding: 20px 24px; border-radius: 16px;
+  border: 1px solid rgba(0, 229, 255, 0.2); backdrop-filter: blur(16px);
+  text-decoration: none; color: white; transition: all 0.3s ease;
+}
+
+.song-card:hover {
+  transform: translateY(-3px); border-color: rgba(0, 229, 255, 0.6);
+  box-shadow: 0 10px 25px rgba(0, 229, 255, 0.2);
+}
+
+.song-info h2 { font-size: 1.1rem; font-weight: 800; color: #ffffff; }
+.song-info p { font-size: 0.85rem; color: #00e5ff; margin-top: 4px; }
+
+.play-icon {
+  width: 36px; height: 36px; background: linear-gradient(135deg, #00e5ff, #0284c7);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  color: #030812; font-weight: bold; flex-shrink: 0;
+}
+</style>
+</head>
+<body>
+
+<div class="wm">made by zyro</div>
+<h1>Lyric Library</h1>
+
+<div class="song-list">
+  <!-- Song 1 Link -->
+  <a href="beautiful.html" class="song-card">
+    <div class="song-info">
+      <h2>Beautiful</h2>
+      <p>feat. Camila Cabello</p>
+    </div>
+    <div class="play-icon">▶</div>
+  </a>
+
+  <!-- Add future songs here by copying the block above -->
+</div>
+
+</body>
+</html>
