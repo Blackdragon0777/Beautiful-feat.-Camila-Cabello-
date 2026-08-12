@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lyric Sync</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+/* Dark Cyber-Tech Background */
+body{
+  background: #050a14;
+  color: #e2e8f0;
+  font-family: system-ui, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Subtle Animated Matrix Grid Lines */
+body::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background: 
+    linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events:none;
+}
+
+/* Dynamic Ambient Glow Orbs */
+body::after{
+  content:'';
+  position:absolute;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.12) 0%, rgba(14, 165, 233, 0.05) 40%, transparent 70%);
+  pointer-events:none;
+  filter: blur(40px);
+}
+
+/* HUD Top Watermark Badge */
+.wm{
+  position:absolute;
+  top:25px;
+  font-size:.75rem;
+  font-weight:800;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  color:#00e5ff;
+  border:1px solid rgba(0, 229, 255, 0.3);
+  padding:6px 20px;
+  border-radius:6px;
+  background:rgba(5, 15, 30, 0.7);
+  backdrop-filter:blur(10px);
+  box-shadow: 0 0 15px rgba(0, 229, 255, 0.15), inset 0 0 10px rgba(0, 229, 255, 0.1);
+  z-index:10;
+}
+
+#ui{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  z-index:10;
+  text-align:center;
+  background:rgba(8, 18, 33, 0.7);
+  padding:48px 36px;
+  border-radius:20px;
+  border:1px solid rgba(0, 229, 255, 0.2);
+  backdrop-filter:blur(16px);
+  box-shadow:0 15px 35px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 229, 255, 0.1);
+  transition:.5s;
+  max-width: 90vw;
+}
+
+.mt{
+  font-size:1.8rem;
+  font-weight:900;
+  margin-bottom:28px;
+  letter-spacing: -0.5px;
+  background:linear-gradient(135deg, #ffffff, #38bdf8, #00e5ff);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+#s-btn{
+  padding:16px 48px;
+  font-size:.95rem;
+  font-weight:800;
+  letter-spacing:2px;
+  text-transform: uppercase;
+  color:#030812;
+  background:linear-gradient(135deg, #00e5ff, #0284c7);
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  box-shadow:0 0 25px rgba(0, 229, 255, 0.4);
+  transition:all .2s ease;
+}
+
+#s-btn:hover{
+  transform:scale(1.04);
+  box-shadow:0 0 35px rgba(0, 229, 255, 0.7);
+}
+
+/* Lyric Display Area */
+#lyric-wrap{
+  z-index:1;
+  min-height:180px;
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  position: absolute;
+  top: 38%;
+  transform: translateY(-50%);
+  width: 100%;
+}
+
+/* Modern HUD Lyric Card Container */
+#box{
+  position:relative;
+  font-size:2.2rem;
+  font-weight:800;
+  text-align:center;
+  line-height:1.5;
+  padding:32px 48px;
+  background:rgba(8, 18, 33, 0.65);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-radius:16px;
+  border:1px solid rgba(0, 229, 255, 0.25);
+  box-shadow:0 20px 50px rgba(0,0,0,0.8), inset 0 0 20px rgba(0, 229, 255, 0.08);
+  max-width:90vw;
+  opacity:0;
+  transform:translate3d(150px, 0, 0);
+  will-change:transform, opacity;
+}
+
+#box.slide-in{
+  animation: ultraSmoothSlide 0.5s cubic-bezier(0.05, 0.9, 0.1, 1) forwards;
+}
+
+@keyframes ultraSmoothSlide {
+  0% {
+    opacity: 0;
+    transform: translate3d(160px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Futuristic HUD Corner Crosshairs */
+#box::before,#box::after{
+  content:'';
+  position:absolute;
+  width:16px;
+  height:16px;
+  border-color:#00e5ff;
+  border-style:solid;
+}
+#box::before{top:-1px;left:-1px;border-width:2px 0 0 2px;}
+#box::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0;}
+
+.w{
+  display:inline-block;
+  margin:0 6px;
+  color:rgba(148, 163, 184, 0.3);
+  transform:scale3d(0.95, 0.95, 1);
+  transition:transform 0.2s cubic-bezier(0.1, 0.8, 0.2, 1), color 0.2s ease, text-shadow 0.2s ease;
+  will-change:transform, color;
+}
+
+.w.active{
+  color:#ffffff;
+  transform:scale3d(1.08, 1.08, 1);
+  text-shadow:0 0 15px rgba(0, 229, 255, 0.9), 0 0 30px rgba(2, 132, 199, 0.8);
+}
+
+/* Tactical Audio Player Console */
+#ctrls{
+  position:absolute;
+  bottom:35px;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  width:90%;
+  max-width:440px;
+  z-index:10;
+  padding:22px;
+  border-radius:20px;
+  background:rgba(8, 18, 33, 0.75);
+  border:1px solid rgba(0, 229, 255, 0.2);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  box-shadow:0 20px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 229, 255, 0.05);
+}
+
+.progress-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.progress-bar-box {
+  position: relative;
+  width: 100%;
+  height: 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.progress-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  position: relative;
+  overflow: visible;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #0284c7, #00e5ff);
+  border-radius: 3px;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.8);
+  position: relative;
+}
+
+.progress-thumb {
+  position: absolute;
+  top: 50%;
+  right: -8px;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 12px #00e5ff, 0 0 4px #00e5ff;
+}
+
+.time-row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #00e5ff;
+  font-family: monospace;
+  letter-spacing: 1px;
+}
+
+/* Control Buttons Bar */
+.player-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(5, 12, 24, 0.8);
+  padding: 6px;
+  border-radius: 14px;
+  width: 100%;
+  gap: 10px;
+  border: 1px solid rgba(0, 229, 255, 0.15);
+}
+
+.btn-side {
+  flex: 1;
+  height: 48px;
+  background: rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.15);
+  border-radius: 10px;
+  color: #00e5ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-side:hover {
+  background: rgba(0, 229, 255, 0.2);
+  border-color: rgba(0, 229, 255, 0.4);
+}
+
+.btn-side:active {
+  transform: scale(0.95);
+}
+
+.btn-main {
+  width: 64px;
+  height: 48px;
+  background: linear-gradient(135deg, #00e5ff, #0284c7);
+  border: none;
+  border-radius: 10px;
+  color: #030812;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
+  transition: all 0.2s ease;
+}
+
+.btn-main:hover {
+  transform: scale(1.03);
+  box-shadow: 0 0 25px rgba(0, 229, 255, 0.7);
+}
+
+.btn-main:active {
+  transform: scale(0.95);
+}
+
+.btn-icon {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+</style>
+</head>
+<body>
+<div class="wm">made by zyro</div>
+<div id="ui">
+  <div class="mt">Beautiful (feat. Camila Cabello)</div>
+  <button id="s-btn" onclick="startLyrics()">PLAY</button>
+</div>
+
+<div id="lyric-wrap"><div id="box"></div></div>
+
+<div id="ctrls">
+  <div class="progress-container">
+    <div class="progress-bar-box" id="progress-box">
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill">
+          <div class="progress-thumb"></div>
+        </div>
+      </div>
+    </div>
+    <div class="time-row">
+      <span id="cur-time">0:00</span>
+      <span id="dur-time">0:00</span>
+    </div>
+  </div>
+
+  <div class="player-buttons">
+    <button class="btn-side" onclick="skip(-5)" title="Rewind 5s">
+      <svg class="btn-icon" viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>
+    </button>
+    <button class="btn-main" id="p-btn" onclick="togglePlayPause()" title="Play/Pause">
+      <svg class="btn-icon" id="p-icon" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+    </button>
+    <button class="btn-side" onclick="skip(5)" title="Forward 5s">
+      <svg class="btn-icon" viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
+    </button>
+  </div>
+</div>
+
+<audio id="audio" src="song.mp3" preload="auto"></audio>
+
+<script>
+const OFFSET_MS = 500;
+
+const lyricData=[
+{startTime:1100,words:[{t:"Hey",time:1100}]},
+{startTime:3100,words:[{t:"Beautiful,",time:3100},{t:"beautiful,",time:3800},{t:"beautiful,",time:4500},{t:"beautiful",time:5200},{t:"angel",time:5900}]},
+{startTime:9200,words:[{t:"Love",time:9200},{t:"your",time:9500},{t:"imperfections,",time:9900},{t:"every",time:10900},{t:"angle",time:11500}]},
+{startTime:13700,words:[{t:"Tomorrow",time:13700},{t:"comes",time:14200},{t:"and",time:14600},{t:"goes",time:14900},{t:"before",time:15400},{t:"you",time:15800},{t:"know",time:16200}]},
+{startTime:17900,words:[{t:"So",time:17900},{t:"I",time:18200},{t:"just",time:18500},{t:"had",time:18800},{t:"to",time:19100},{t:"let",time:19400},{t:"you",time:19700},{t:"know",time:20000}]},
+{startTime:21400,words:[{t:"The",time:21400},{t:"way",time:21700},{t:"that",time:22000},{t:"Gucci",time:22400},{t:"look",time:22900},{t:"on",time:23200},{t:"you,",time:23500},{t:"amazin'",time:24100}]},
+{startTime:25500,words:[{t:"But",time:25500},{t:"nothin'",time:25800},{t:"can",time:26200},{t:"compare",time:26600},{t:"to",time:27100},{t:"when",time:27500},{t:"you're",time:27900},{t:"naked",time:28300}]},
+{startTime:30000,words:[{t:"Now",time:30000},{t:"a",time:30300},{t:"Backwood",time:30600},{t:"and",time:31100},{t:"some",time:31400},{t:"Henny",time:31700},{t:"got",time:32200},{t:"you",time:32600},{t:"faded",time:33000}]},
+{startTime:34400,words:[{t:"You're",time:34400},{t:"sayin'",time:34800},{t:"you're",time:35200},{t:"the",time:35500},{t:"one",time:35800},{t:"for",time:36200},{t:"me,",time:36500},{t:"I",time:37000},{t:"need",time:37300},{t:"to",time:37600},{t:"face",time:37900},{t:"it",time:38300}]},
+{startTime:39400,words:[{t:"Started",time:39400},{t:"when",time:39900},{t:"we",time:40300},{t:"were",time:40700},{t:"younger",time:41100}]},
+{startTime:42400,words:[{t:"Swear",time:42400},{t:"to",time:42800},{t:"God",time:43100},{t:"that",time:43500},{t:"I",time:43800},{t:"loved",time:44100},{t:"her",time:44500}]},
+{startTime:45100,words:[{t:"Sorry",time:45100},{t:"that",time:45500},{t:"your",time:45800},{t:"mum",time:46100},{t:"found",time:46500},{t:"out",time:46900}]},
+{startTime:47700,words:[{t:"Guess",time:47700},{t:"that",time:48000},{t:"we",time:48300},{t:"just",time:48600},{t:"really",time:48900},{t:"had",time:49300},{t:"the",time:49600},{t:"thunder",time:49900}]},
+{startTime:50400,words:[{t:"Ain't",time:50400},{t:"nobody",time:50800},{t:"else",time:51300},{t:"that",time:51700},{t:"I'd",time:52000},{t:"be",time:52300},{t:"under",time:52700}]},
+{startTime:53400,words:[{t:"Beautiful,",time:53400},{t:"beautiful",time:54100},{t:"life",time:54700},{t:"right",time:55100},{t:"now",time:55500}]},
+{startTime:56100,words:[{t:"Beautiful,",time:56100},{t:"beautiful",time:56800},{t:"night",time:57400},{t:"right",time:57800},{t:"now",time:58200}]},
+{startTime:58900,words:[{t:"No,",time:58900},{t:"no,",time:59300},{t:"no",time:59700}]},
+{startTime:60500,words:[{t:"Hey",time:60500}]},
+{startTime:61900,words:[{t:"Beautiful,",time:61900},{t:"beautiful,",time:62600},{t:"beautiful,",time:63300},{t:"beautiful",time:64000},{t:"angel",time:64700}]},
+{startTime:67900,words:[{t:"Love",time:67900},{t:"your",time:68300},{t:"imperfections,",time:68700},{t:"every",time:69700},{t:"angle",time:70300}]},
+{startTime:72100,words:[{t:"Tomorrow",time:72100},{t:"comes",time:72600},{t:"and",time:73000},{t:"goes",time:73300},{t:"before",time:74200},{t:"you",time:74200},{t:"know",time:74600}]},
+{startTime:76200,words:[{t:"So",time:76200},{t:"I",time:76500},{t:"just",time:76800},{t:"had",time:77100},{t:"to",time:77400},{t:"let",time:78000},{t:"you",time:78000},{t:"know",time:78300}]}
+];
+
+const box=document.getElementById("box"),ui=document.getElementById("ui"),lyricWrap=document.getElementById("lyric-wrap"),ctrls=document.getElementById("ctrls"),pIcon=document.getElementById("p-icon"),curTimeEl=document.getElementById("cur-time"),durTimeEl=document.getElementById("dur-time"),audio=document.getElementById("audio");
+const progressFill=document.getElementById("progress-fill"),progressBox=document.getElementById("progress-box");
+
+let activeLineIndex=-1,wordElements=[];
+let isScrubbing = false;
+
+function fmt(s){
+  if(isNaN(s)) return "0:00";
+  const m = Math.floor(s/60);
+  const sec = Math.floor(s%60);
+  return `${m}:${sec.toString().padStart(2,'0')}`;
+}
+
+function startLyrics(){
+  ui.style.opacity="0";
+  ui.style.transform="scale(0.9)";
+  setTimeout(()=>{
+    ui.style.display="none";
+    lyricWrap.style.display="flex";
+    ctrls.style.display="flex";
+  },500);
+  audio.currentTime=0;
+  audio.play().catch(()=>{});
+  requestAnimationFrame(syncEngine);
+}
+
+function togglePlayPause(){
+  if(audio.paused){
+    audio.play();
+    pIcon.innerHTML=`<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>`;
+  }else{
+    audio.pause();
+    pIcon.innerHTML=`<path d="M8 5v14l11-7z"/>`;
+  }
+}
+
+function skip(sec){
+  audio.currentTime = Math.max(0, Math.min(audio.duration||0, audio.currentTime + sec));
+}
+
+function handleScrub(e) {
+  const rect = progressBox.getBoundingClientRect();
+  const clientX = e.clientX || (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
+  const pct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+  if(audio.duration) {
+    audio.currentTime = pct * audio.duration;
+  }
+}
+
+progressBox.addEventListener("pointerdown", (e) => {
+  isScrubbing = true;
+  progressBox.setPointerCapture(e.pointerId);
+  handleScrub(e);
+});
+
+progressBox.addEventListener("pointermove", (e) => {
+  if (isScrubbing) handleScrub(e);
+});
+
+progressBox.addEventListener("pointerup", (e) => {
+  if (isScrubbing) {
+    isScrubbing = false;
+    try { progressBox.releasePointerCapture(e.pointerId); } catch(err){}
+  }
+});
+
+function triggerSlideIn(){
+  box.classList.remove("slide-in");
+  requestAnimationFrame(()=>{
+    box.classList.add("slide-in");
+  });
+}
+
+function syncEngine(){
+  const duration = audio.duration || 182;
+  const current = audio.currentTime || 0;
+  
+  curTimeEl.textContent = fmt(current);
+  durTimeEl.textContent = fmt(duration);
+
+  const pct = (current / duration) * 100;
+  progressFill.style.width = `${pct}%`;
+
+  const cur = (current * 1000) - OFFSET_MS;
+  
+  let found = -1;
+  for(let i = 0; i < lyricData.length; i++){
+    const l = lyricData[i];
+    const lastWordTime = l.words[l.words.length-1].time;
+    if(cur >= l.startTime - 200 && cur <= lastWordTime + 1200){
+      found = i;
+      break;
+    }
+  }
+  
+  if(found !== activeLineIndex){
+    activeLineIndex = found;
+    box.innerHTML = "";
+    wordElements = [];
+    
+    if(activeLineIndex !== -1){
+      const frag = document.createDocumentFragment();
+      lyricData[activeLineIndex].words.forEach((w)=>{
+        const sp = document.createElement("span");
+        sp.className = "w";
+        sp.textContent = w.t;
+        frag.appendChild(sp);
+        wordElements.push({el: sp, time: w.time, active: false});
+      });
+      box.appendChild(frag);
+      triggerSlideIn();
+    }else{
+      box.classList.remove("slide-in");
+    }
+  }
+  
+  if(activeLineIndex !== -1){
+    for(let i = 0; i < wordElements.length; i++){
+      const item = wordElements[i];
+      const shouldBeActive = cur >= item.time;
+      if(shouldBeActive !== item.active){
+        item.active = shouldBeActive;
+        if(shouldBeActive){
+          item.el.classList.add("active");
+        }else{
+          item.el.classList.remove("active");
+        }
+      }
+    }
+  }
+  
+  requestAnimationFrame(syncEngine);
+}
+</script>
+</body>
+</html>
